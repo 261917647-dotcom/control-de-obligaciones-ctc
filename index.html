@@ -1603,6 +1603,22 @@
       const foundRegime = knownRegimes.find((r) => cleanNoAccents.includes(stripAccents(r).replace(/^regimen /, 'regimen ')) || cleanNoAccents.includes(stripAccents(r)));
       let regimeSet = false;
       if (foundRegime) { document.getElementById('cmp-regime').value = foundRegime; regimeSet = true; }
+      if (!regimeSet) {
+        const keywordRegimes = [
+          ['general de ley', 'Régimen General de Ley Personas Morales'],
+          ['simplificado de confianza', 'Régimen Simplificado de Confianza'],
+          ['plataformas tecnologicas', 'Régimen de Actividades Empresariales con ingresos a través de Plataformas Tecnológicas'],
+          ['actividades empresariales', 'Régimen de las Personas Físicas con Actividades Empresariales y Profesionales'],
+          ['sueldos y salarios', 'Régimen de Sueldos y Salarios e Ingresos Asimilados a Salarios'],
+          ['incorporacion fiscal', 'Régimen de Incorporación Fiscal'],
+          ['fines no lucrativos', 'Régimen de las Personas Morales con Fines no Lucrativos'],
+          ['arrendamiento', 'Régimen de Arrendamiento'],
+          ['coordinados', 'Régimen de Coordinados'],
+          ['sin obligaciones', 'Sin obligaciones fiscales']
+        ];
+        const hit = keywordRegimes.find(([k]) => cleanNoAccents.includes(k));
+        if (hit) { document.getElementById('cmp-regime').value = hit[1]; regimeSet = true; }
+      }
       for (const rx of regimeSet ? [] : regimePatterns) {
         const m = clean.match(rx);
         if (m && m[1]) {
