@@ -1581,7 +1581,29 @@
         /(?:R[eé]gimen\s+Fiscal|R[eé]gimen)[:\s]+([A-Za-zÁÉÍÓÚÑáéíóúñ ,().-]{6,95}?)(?=\s+(?:Fecha\s+de\s+alta|Obligaciones|Entidad\s+Federativa|C[oó]digo\s+Postal|Domicilio|$))/i
       ];
 
-      for (const rx of regimePatterns) {
+      // CSF en tabla: «Régimen | Fecha de alta» y abajo el nombre; buscar regímenes conocidos en todo el texto.
+      const knownRegimes = [
+        'Régimen General de Ley Personas Morales',
+        'Régimen Simplificado de Confianza',
+        'Régimen de las Personas Físicas con Actividades Empresariales y Profesionales',
+        'Régimen de Actividades Empresariales con ingresos a través de Plataformas Tecnológicas',
+        'Régimen de Arrendamiento',
+        'Régimen de Sueldos y Salarios e Ingresos Asimilados a Salarios',
+        'Régimen de Incorporación Fiscal',
+        'Régimen de las Personas Morales con Fines no Lucrativos',
+        'Régimen de Coordinados',
+        'Régimen Opcional para Grupos de Sociedades',
+        'Régimen de Enajenación o Adquisición de Bienes',
+        'Régimen de los Ingresos por Dividendos',
+        'Régimen de las Personas Físicas',
+        'Sin obligaciones fiscales'
+      ];
+      const stripAccents = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+      const cleanNoAccents = stripAccents(clean);
+      const foundRegime = knownRegimes.find((r) => cleanNoAccents.includes(stripAccents(r).replace(/^regimen /, 'regimen ')) || cleanNoAccents.includes(stripAccents(r)));
+      let regimeSet = false;
+      if (foundRegime) { document.getElementById('cmp-regime').value = foundRegime; regimeSet = true; }
+      for (const rx of regimeSet ? [] : regimePatterns) {
         const m = clean.match(rx);
         if (m && m[1]) {
           const val = m[1]
