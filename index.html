@@ -312,6 +312,7 @@
           </div>
         </div>
 
+        <div id="board-top-scroll" style="overflow-x:scroll;overflow-y:hidden;height:18px;margin-bottom:6px"><div id="board-top-scroll-inner" style="height:1px"></div></div>
         <div id="board-table-wrapper" class="overflow-x-auto custom-scroll"></div>
       </section>
     </div>
@@ -2996,7 +2997,7 @@ function ctcExportCsv(){const rows=[...document.querySelectorAll('#board-table-w
 document.addEventListener('keydown',e=>{if(e.key==='/'&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){e.preventDefault();document.getElementById('search-input')?.focus();}});
 </script>
 
-<style>#board-table-wrapper{overflow-x:scroll!important;cursor:grab;scrollbar-width:auto}#board-table-wrapper::-webkit-scrollbar{height:14px}#board-table-wrapper::-webkit-scrollbar-thumb{background:#7c3aed;border-radius:999px}tr.ctc-selected td{background:#ede9fe!important;box-shadow:inset 0 0 0 2px #7c3aed}</style>
+<style>#board-table-wrapper{overflow-x:scroll!important;cursor:grab;scrollbar-width:auto}#board-table-wrapper::-webkit-scrollbar{height:14px}#board-table-wrapper::-webkit-scrollbar-thumb{background:#7c3aed;border-radius:999px}tr.ctc-selected td{background:linear-gradient(90deg,#f5f3ff,#ecfdf5)!important}tr.ctc-selected td:first-child{box-shadow:inset 5px 0 0 #7c3aed;border-radius:14px 0 0 14px}tr.ctc-selected td:last-child{border-radius:0 14px 14px 0}</style>
 <script>
 document.addEventListener('DOMContentLoaded',()=>{
  const w=document.getElementById('board-table-wrapper'); if(!w) return;
@@ -3016,6 +3017,18 @@ document.addEventListener('DOMContentLoaded',()=>{
      first.appendChild(b);
    }
  });
+});
+</script>
+
+<script>
+document.addEventListener('DOMContentLoaded',()=>{
+ const w=document.getElementById('board-table-wrapper'), t=document.getElementById('board-top-scroll'), inner=document.getElementById('board-top-scroll-inner');
+ if(!w||!t) return;
+ const fit=()=>{inner.style.width=w.scrollWidth+'px';};
+ new MutationObserver(fit).observe(w,{childList:true,subtree:true}); fit();
+ let lock=false;
+ t.addEventListener('scroll',()=>{if(lock)return;lock=true;w.scrollLeft=t.scrollLeft;lock=false;});
+ w.addEventListener('scroll',()=>{if(lock)return;lock=true;t.scrollLeft=w.scrollLeft;lock=false;});
 });
 </script>
 </body>
