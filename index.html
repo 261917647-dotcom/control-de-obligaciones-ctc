@@ -1609,7 +1609,7 @@
       const category = document.getElementById('category-select')?.value || 'ALL';
       const q = (document.getElementById('search-input')?.value || '').trim().toLowerCase();
 
-      return companies.filter(c => {
+      return companies.slice().sort((a,b)=>a.name.localeCompare(b.name,'es')).filter(c => {
         if (selectedCompanyRfc !== 'ALL' && c.rfc !== selectedCompanyRfc) return false;
         if (mgr !== 'ALL' && (c.manager || '') !== mgr) return false;
         if (lead !== 'ALL' && (c.lead || '') !== lead) return false;
@@ -1882,6 +1882,13 @@
       pop.classList.toggle('hidden', !shouldShow);
     }
 
+    window.ctcRemoveCompany = function (rfc) {
+      const c = companies.find(x => x.rfc === rfc);
+      if (!c || !window.confirm(`¿Quitar a ${c.name} (${rfc}) del tablero?`)) return;
+      companies = companies.filter(x => x.rfc !== rfc);
+      renderAll();
+      showToast('Empresa quitada del tablero');
+    };
     function renderBoard() {
       const wrapper = document.getElementById('board-table-wrapper');
       const titleEl = document.getElementById('board-title');
@@ -2984,6 +2991,29 @@
 <script>
 function ctcExportCsv(){const rows=[...document.querySelectorAll('#board-table-wrapper table tr')].map(tr=>[...tr.querySelectorAll('th,td')].map(c=>'"'+c.innerText.replace(/"/g,'""').trim()+'"').join(','));if(!rows.length){alert('Todavía no hay registros en el tablero para exportar.');return;}const blob=new Blob(['\ufeff'+rows.join('\n')],{type:'text/csv;charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='control-obligaciones-ctc.csv';a.click();URL.revokeObjectURL(a.href);}
 document.addEventListener('keydown',e=>{if(e.key==='/'&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){e.preventDefault();document.getElementById('search-input')?.focus();}});
+</script>
+
+<style>#board-table-wrapper{overflow-x:scroll!important;cursor:grab;scrollbar-width:auto}#board-table-wrapper::-webkit-scrollbar{height:14px}#board-table-wrapper::-webkit-scrollbar-thumb{background:#7c3aed;border-radius:999px}tr.ctc-selected td{background:#ede9fe!important;box-shadow:inset 0 0 0 2px #7c3aed}</style>
+<script>
+document.addEventListener('DOMContentLoaded',()=>{
+ const w=document.getElementById('board-table-wrapper'); if(!w) return;
+ let down=false,startX=0,sl=0;
+ w.addEventListener('mousedown',e=>{down=true;startX=e.pageX;sl=w.scrollLeft;w.style.cursor='grabbing';});
+ window.addEventListener('mouseup',()=>{down=false;w.style.cursor='grab';});
+ w.addEventListener('mousemove',e=>{if(down) w.scrollLeft=sl-(e.pageX-startX);});
+ w.addEventListener('click',e=>{
+   const tr=e.target.closest('tr'); if(!tr||!tr.querySelector('td')) return;
+   w.querySelectorAll('tr.ctc-selected').forEach(r=>r.classList.remove('ctc-selected'));
+   tr.classList.add('ctc-selected');
+   const first=tr.querySelector('td'); const m=first.innerText.match(/\b[A-Z&Ñ]{3,4}\d{6}[A-Z0-9]{3}\b/);
+   if(m && !first.querySelector('.ctc-remove')){
+     const b=document.createElement('button'); b.className='ctc-remove'; b.textContent='✕ Quitar de aquí';
+     b.style.cssText='display:block;margin-top:6px;background:#dc2626;color:#fff;border:0;border-radius:999px;padding:6px 12px;font-weight:800;cursor:pointer';
+     b.onclick=ev=>{ev.stopPropagation(); window.ctcRemoveCompany && window.ctcRemoveCompany(m[0]);};
+     first.appendChild(b);
+   }
+ });
+});
 </script>
 </body>
 </html>
