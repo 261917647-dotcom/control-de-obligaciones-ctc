@@ -1081,7 +1081,7 @@
                     `;
                   }
                   if (isObligationCompleted(item)) {
-                    const folioText = item.folio ? escapeHtml(item.folio) : 'PRESENTADA';
+                    const folioText = item.folio ? (obMeta.key === 'imss' ? `Folio SUA: ${escapeHtml(item.folio)}` : escapeHtml(item.folio)) : 'PRESENTADA';
                     return `
                       <td class="py-2.5 px-2 text-center">
                         <button type="button" onclick="openDetailModal('${c.rfc}', '${m}')" class="font-bold text-blue-700 hover:underline cursor-pointer">
@@ -1745,6 +1745,7 @@
       const rfc = rfcMatch ? rfcMatch[1].toUpperCase() : 'AFA2407123L1';
 
       const folioPatterns = [
+        /(?:Folio\s*SUA|Folio\s*IMSS)\s*[:#.-]*\s*([A-Z0-9]{4,24})/i,
         /(?:N[uú]mero\s+de\s+operaci[oó]n|No\.?\s*de\s*operaci[oó]n|Folio\s+de\s+declaraci[oó]n|Folio\s+electr[oó]nico|Folio|Operaci[oó]n)\s*[:#.-]*\s*([A-Z0-9]{7,24})/i,
         /\b(2[4-9][0-9]{9,14})\b/
       ];
